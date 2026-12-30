@@ -2,7 +2,7 @@
 03_lifecycle_survival.py
 
 Utilise la méthodologie Kaplan-Meiersur  : le risque de decrochage de ladynamique de lancement -> combien de semaines un lancement Dior met-il, en
-moyenne, a perdre 50% de sa velocite de vente vs son pic ?
+mediane, à franchir 50 % du maximum observé après son pic ? Le temps est mesuré depuis le lancement.
 
 AJOUT : la seule mesure "semaines avant demi-vie" ne dit pas quoi FAIRE. On ajoute donc deux dimensions business (segment, canal) et une table de
 decision qui traduit le half-life en action concrete 
@@ -48,13 +48,14 @@ for launch, segment, canal, (pmin, pmax, dmin, dmax) in LAUNCHES:
         weeks / peak_week,
         np.exp(-decay_rate * (weeks - peak_week)),
     )
-    below_50 = np.where(velocity < 0.5)[0]
-    candidates = below_50[below_50 > peak_week]
-    week_below_50 = candidates[0] if len(candidates) else 39
-    censored = week_below_50 >= 39
+    # Time origin is launch, not peak. Use the maximum of the discrete observed series.
+    peak_index=int(np.argmax(velocity))
+    candidates=np.flatnonzero((weeks>peak_index)&(velocity<0.5*velocity[peak_index]))
+    censored=len(candidates)==0
+    week_below_50=int(candidates[0]) if not censored else int(weeks[-1])
     records.append({
         "launch": launch, "segment": segment, "canal": canal,
-        "weeks_to_half_life": week_below_50, "censored": censored,
+        "weeks_to_half_life": week_below_50, "peak_week": peak_index, "censored": censored,
     })
 
 df = pd.DataFrame(records)
@@ -84,13 +85,13 @@ for segment in df["segment"].unique():
 # ----------------------------------------------------------------------------
 def recommend_action(weeks, segment):
     if segment == "Limited Edition" or weeks < 12:
-        return "Vélocité courte : activer CRM / relance retargeting rapidement, ne pas sur-stocker au-delà de S+8"
+        return "Hypothèse à tester : relance CRM ou ajustement du stock."
     elif weeks < 15:
-        return "Vélocité standard : maintenir la distribution actuelle, réassort classique"
+        return "Hypothèse à tester : réassort standard."
     else:
-        return "Vélocité longue (fidélité forte) : investir en storytelling / contenu de marque plutôt qu'en promotion prix"
+        return "Hypothèse à tester : continuité du storytelling ; fidélité non mesurée."
 
-df["recommandation"] = df.apply(lambda r: recommend_action(r["weeks_to_half_life"], r["segment"]), axis=1)
+df["recommandation"] = df.apply(lambda r: "Observation censurée : poursuivre le suivi." if r["censored"] else recommend_action(r["weeks_to_half_life"],r["segment"]),axis=1)
 
 print(df[["launch", "segment", "canal", "weeks_to_half_life", "recommandation"]].sort_values("weeks_to_half_life"))
 print(f"\nMediane globale (semaines avant demi-vie) : {median_half_life:.1f}")
@@ -106,7 +107,9 @@ curve_json = survival_curve.round(3).to_dict(orient="records")
 with open(DATA_DIR / "survival_curve.json", "w") as f:
     json.dump({
         "curve": curve_json,
-        "median_weeks": round(float(median_half_life), 1),
-        "segment_medians": {k: round(v, 1) for k, v in segment_medians.items()},
+        "median_weeks": round(float(median_half_life),1) if np.isfinite(median_half_life) else None,
+         "n_launches":len(df),"n_censored":int(df.censored.sum()),
+         "segment_sizes":df.segment.value_counts().to_dict(),
+        "segment_medians": {k: round(v,1) if np.isfinite(v) else None for k,v in segment_medians.items()},
         "launches": df.to_dict(orient="records"),
-    }, f, indent=2, default=str)
+    }, f, indent=2, default=str, allow_nan=False)

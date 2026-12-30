@@ -321,9 +321,9 @@
       "sellout_meur": 1508.44,
       "sellin_meur": 1601.8,
       "stock_meur": 704.66,
-      "growth_qoq_pct": NaN,
-      "growth_yoy_pct": NaN,
-      "rolling_12m_meur": NaN,
+      "growth_qoq_pct": null,
+      "growth_yoy_pct": null,
+      "rolling_12m_meur": null,
       "couverture_semaines_moy": 6.1
     },
     {
@@ -332,8 +332,8 @@
       "sellin_meur": 1832.09,
       "stock_meur": 788.25,
       "growth_qoq_pct": 15.911802922224272,
-      "growth_yoy_pct": NaN,
-      "rolling_12m_meur": NaN,
+      "growth_yoy_pct": null,
+      "rolling_12m_meur": null,
       "couverture_semaines_moy": 5.9
     },
     {
@@ -342,8 +342,8 @@
       "sellin_meur": 1248.23,
       "stock_meur": 558.49,
       "growth_qoq_pct": -15.468469395925554,
-      "growth_yoy_pct": NaN,
-      "rolling_12m_meur": NaN,
+      "growth_yoy_pct": null,
+      "rolling_12m_meur": null,
       "couverture_semaines_moy": 4.9
     },
     {
@@ -352,7 +352,7 @@
       "sellin_meur": 1610.46,
       "stock_meur": 596.62,
       "growth_qoq_pct": 6.3822733423545275,
-      "growth_yoy_pct": NaN,
+      "growth_yoy_pct": null,
       "rolling_12m_meur": 6307.23,
       "couverture_semaines_moy": 4.9
     },
@@ -419,12 +419,16 @@
         149.2,
         156.9
       ],
-      "forecast_values": [
-        158.0,
-        157.9
+      "forecast_quarters": [
+        "2026Q3",
+        "2026Q4"
       ],
-      "forecast_ci90_halfwidth": 18.9,
-      "backtest_avg_mape_pct": 9.1
+      "forecast_values": [
+        149.2,
+        179.0
+      ],
+      "selected_method": "seasonal_naive",
+      "backtest_avg_mape_pct": 0.88
     },
     "Etats-Unis": {
       "history_quarters": [
@@ -447,12 +451,16 @@
         375.6,
         398.6
       ],
-      "forecast_values": [
-        401.9,
-        402.2
+      "forecast_quarters": [
+        "2026Q3",
+        "2026Q4"
       ],
-      "forecast_ci90_halfwidth": 48.2,
-      "backtest_avg_mape_pct": 9.3
+      "forecast_values": [
+        378.7,
+        454.8
+      ],
+      "selected_method": "seasonal_naive",
+      "backtest_avg_mape_pct": 1.79
     },
     "Chine": {
       "history_quarters": [
@@ -475,12 +483,16 @@
         337.0,
         353.3
       ],
-      "forecast_values": [
-        358.1,
-        360.4
+      "forecast_quarters": [
+        "2026Q3",
+        "2026Q4"
       ],
-      "forecast_ci90_halfwidth": 41.3,
-      "backtest_avg_mape_pct": 10.1
+      "forecast_values": [
+        324.5,
+        396.0
+      ],
+      "selected_method": "seasonal_naive",
+      "backtest_avg_mape_pct": 4.89
     },
     "Reste du Monde": {
       "history_quarters": [
@@ -503,98 +515,282 @@
         647.4,
         678.9
       ],
-      "forecast_values": [
-        689.3,
-        689.3
+      "forecast_quarters": [
+        "2026Q3",
+        "2026Q4"
       ],
-      "forecast_ci90_halfwidth": 79.4,
-      "backtest_avg_mape_pct": 9.0
+      "forecast_values": [
+        663.1,
+        778.7
+      ],
+      "selected_method": "seasonal_naive",
+      "backtest_avg_mape_pct": 1.25
     }
   },
   "backtests_by_region": {
     "France": {
+      "selected_method": "seasonal_naive",
+      "methods": {
+        "seasonal_naive": {
+          "splits": [
+            {
+              "origin_quarter_index": 4,
+              "mape_pct": 1.1590587594605117,
+              "rmse_meur": 1.9407343970775517
+            },
+            {
+              "origin_quarter_index": 5,
+              "mape_pct": 0.9682068422128891,
+              "rmse_meur": 1.7369225659193845
+            },
+            {
+              "origin_quarter_index": 6,
+              "mape_pct": 0.5013080148113555,
+              "rmse_meur": 0.8065358020571719
+            }
+          ],
+          "avg_mape_pct": 0.8761912054949188,
+          "avg_rmse_meur": 1.4947309216847027
+        },
+        "holt_damped": {
+          "splits": [
+            {
+              "origin_quarter_index": 4,
+              "mape_pct": 8.955871582549069,
+              "rmse_meur": 17.48735816524868
+            },
+            {
+              "origin_quarter_index": 5,
+              "mape_pct": 8.76664799608885,
+              "rmse_meur": 20.72281646728865
+            },
+            {
+              "origin_quarter_index": 6,
+              "mape_pct": 9.597219453417093,
+              "rmse_meur": 14.905704485375965
+            }
+          ],
+          "avg_mape_pct": 9.10657967735167,
+          "avg_rmse_meur": 17.705293039304433
+        }
+      },
       "splits": [
         {
           "origin_quarter_index": 4,
-          "mape_pct": 9.0,
-          "rmse_meur": 17.5
+          "mape_pct": 1.1590587594605117,
+          "rmse_meur": 1.9407343970775517
         },
         {
           "origin_quarter_index": 5,
-          "mape_pct": 8.8,
-          "rmse_meur": 20.7
+          "mape_pct": 0.9682068422128891,
+          "rmse_meur": 1.7369225659193845
         },
         {
           "origin_quarter_index": 6,
-          "mape_pct": 9.6,
-          "rmse_meur": 14.9
+          "mape_pct": 0.5013080148113555,
+          "rmse_meur": 0.8065358020571719
         }
       ],
-      "avg_mape_pct": 9.1,
-      "avg_rmse_meur": 17.7
+      "avg_mape_pct": 0.8761912054949188,
+      "avg_rmse_meur": 1.4947309216847027
     },
     "Etats-Unis": {
+      "selected_method": "seasonal_naive",
+      "methods": {
+        "seasonal_naive": {
+          "splits": [
+            {
+              "origin_quarter_index": 4,
+              "mape_pct": 1.841363790480371,
+              "rmse_meur": 11.466616763457328
+            },
+            {
+              "origin_quarter_index": 5,
+              "mape_pct": 2.5913169714374487,
+              "rmse_meur": 12.24194633218104
+            },
+            {
+              "origin_quarter_index": 6,
+              "mape_pct": 0.93605874238434,
+              "rmse_meur": 4.3581245966585485
+            }
+          ],
+          "avg_mape_pct": 1.7895798347673866,
+          "avg_rmse_meur": 9.355562564098973
+        },
+        "holt_damped": {
+          "splits": [
+            {
+              "origin_quarter_index": 4,
+              "mape_pct": 8.833180490125011,
+              "rmse_meur": 45.87287324781978
+            },
+            {
+              "origin_quarter_index": 5,
+              "mape_pct": 8.27228419653635,
+              "rmse_meur": 52.743027235572406
+            },
+            {
+              "origin_quarter_index": 6,
+              "mape_pct": 10.807931684044252,
+              "rmse_meur": 42.38355728311005
+            }
+          ],
+          "avg_mape_pct": 9.304465456901871,
+          "avg_rmse_meur": 46.999819255500746
+        }
+      },
       "splits": [
         {
           "origin_quarter_index": 4,
-          "mape_pct": 8.8,
-          "rmse_meur": 45.9
+          "mape_pct": 1.841363790480371,
+          "rmse_meur": 11.466616763457328
         },
         {
           "origin_quarter_index": 5,
-          "mape_pct": 8.3,
-          "rmse_meur": 52.7
+          "mape_pct": 2.5913169714374487,
+          "rmse_meur": 12.24194633218104
         },
         {
           "origin_quarter_index": 6,
-          "mape_pct": 10.8,
-          "rmse_meur": 42.4
+          "mape_pct": 0.93605874238434,
+          "rmse_meur": 4.3581245966585485
         }
       ],
-      "avg_mape_pct": 9.3,
-      "avg_rmse_meur": 47.0
+      "avg_mape_pct": 1.7895798347673866,
+      "avg_rmse_meur": 9.355562564098973
     },
     "Chine": {
+      "selected_method": "seasonal_naive",
+      "methods": {
+        "seasonal_naive": {
+          "splits": [
+            {
+              "origin_quarter_index": 4,
+              "mape_pct": 3.4612833309460287,
+              "rmse_meur": 15.886613861990872
+            },
+            {
+              "origin_quarter_index": 5,
+              "mape_pct": 5.904921797795285,
+              "rmse_meur": 21.54557263105348
+            },
+            {
+              "origin_quarter_index": 6,
+              "mape_pct": 5.291151740455354,
+              "rmse_meur": 18.40930335455419
+            }
+          ],
+          "avg_mape_pct": 4.885785623065556,
+          "avg_rmse_meur": 18.613829949199516
+        },
+        "holt_damped": {
+          "splits": [
+            {
+              "origin_quarter_index": 4,
+              "mape_pct": 9.36941437411137,
+              "rmse_meur": 42.095654706403785
+            },
+            {
+              "origin_quarter_index": 5,
+              "mape_pct": 10.7375240996679,
+              "rmse_meur": 50.0378144475252
+            },
+            {
+              "origin_quarter_index": 6,
+              "mape_pct": 10.213544534786164,
+              "rmse_meur": 35.33411475300382
+            }
+          ],
+          "avg_mape_pct": 10.106827669521811,
+          "avg_rmse_meur": 42.48919463564427
+        }
+      },
       "splits": [
         {
           "origin_quarter_index": 4,
-          "mape_pct": 9.4,
-          "rmse_meur": 42.1
+          "mape_pct": 3.4612833309460287,
+          "rmse_meur": 15.886613861990872
         },
         {
           "origin_quarter_index": 5,
-          "mape_pct": 10.7,
-          "rmse_meur": 50.0
+          "mape_pct": 5.904921797795285,
+          "rmse_meur": 21.54557263105348
         },
         {
           "origin_quarter_index": 6,
-          "mape_pct": 10.2,
-          "rmse_meur": 35.3
+          "mape_pct": 5.291151740455354,
+          "rmse_meur": 18.40930335455419
         }
       ],
-      "avg_mape_pct": 10.1,
-      "avg_rmse_meur": 42.5
+      "avg_mape_pct": 4.885785623065556,
+      "avg_rmse_meur": 18.613829949199516
     },
     "Reste du Monde": {
+      "selected_method": "seasonal_naive",
+      "methods": {
+        "seasonal_naive": {
+          "splits": [
+            {
+              "origin_quarter_index": 4,
+              "mape_pct": 1.6083239582023845,
+              "rmse_meur": 14.209287455745336
+            },
+            {
+              "origin_quarter_index": 5,
+              "mape_pct": 1.6477822120976728,
+              "rmse_meur": 14.277949782794485
+            },
+            {
+              "origin_quarter_index": 6,
+              "mape_pct": 0.4932714566313054,
+              "rmse_meur": 3.7254328607558613
+            }
+          ],
+          "avg_mape_pct": 1.2497925423104543,
+          "avg_rmse_meur": 10.737556699765227
+        },
+        "holt_damped": {
+          "splits": [
+            {
+              "origin_quarter_index": 4,
+              "mape_pct": 7.849244318012949,
+              "rmse_meur": 78.99571472463086
+            },
+            {
+              "origin_quarter_index": 5,
+              "mape_pct": 8.068033255216218,
+              "rmse_meur": 84.04478071585184
+            },
+            {
+              "origin_quarter_index": 6,
+              "mape_pct": 11.122102283368712,
+              "rmse_meur": 74.2554504793555
+            }
+          ],
+          "avg_mape_pct": 9.01312661886596,
+          "avg_rmse_meur": 79.09864863994606
+        }
+      },
       "splits": [
         {
           "origin_quarter_index": 4,
-          "mape_pct": 7.8,
-          "rmse_meur": 79.0
+          "mape_pct": 1.6083239582023845,
+          "rmse_meur": 14.209287455745336
         },
         {
           "origin_quarter_index": 5,
-          "mape_pct": 8.1,
-          "rmse_meur": 84.0
+          "mape_pct": 1.6477822120976728,
+          "rmse_meur": 14.277949782794485
         },
         {
           "origin_quarter_index": 6,
-          "mape_pct": 11.1,
-          "rmse_meur": 74.3
+          "mape_pct": 0.4932714566313054,
+          "rmse_meur": 3.7254328607558613
         }
       ],
-      "avg_mape_pct": 9.0,
-      "avg_rmse_meur": 79.1
+      "avg_mape_pct": 1.2497925423104543,
+      "avg_rmse_meur": 10.737556699765227
     }
   },
   "china_scenarios_quarterly": {
@@ -669,6 +865,7 @@
     "sellout_total_2025_meur": 6374.3,
     "sellout_total_2026h1_meur": 3097.0,
     "china_growth_yoy_pct": 4.5,
+    "china_growth_yoy_period": "2026Q2",
     "global_growth_yoy_pct": 1.0,
     "mix_ligne_produit_pct": {
       "Haute Parfumerie": 10.0,

@@ -9,14 +9,14 @@ Objectif : récupération et harmonisation de données sell-out/sell-in, constru
 | Type | Contenu | Statut |
 |---|---|---|
 | **Chiffres trimestriels/semestriels** (`data/quarterly_public_figures.csv`) | Résultats LVMH, L'Oréal, données Circana | **Réels, publics, sourcés** |
-| **Série mensuelle sell-out/sell-in/stock** (`data/monthly_proxy_sellout.csv`) | Répartition mensuelle par région × ligne de produit | **Simulée**, calibrée sur des ordres de grandeur publics |
+| **Série mensuelle sell-out/sell-in/stock** (`data/monthly_proxy_sellout.csv`) | Répartition mensuelle par région × ligne de produit | **Simulée**, fondée sur des hypothèses synthétiques, sans calibration aux ventes Dior |
 | **Cycle de vie des lancements** (`data/launch_lifecycle.csv`) | Vélocité de vente post-lancement, segment, canal | **Simulée** (aucune donnée Circana/NPD publique disponible) |
 
-Les panels Circana / Beauty Research sont propriétaires et inaccessibles pour un projet portfolio. La démarche : **reproduire la méthodologie et le pipeline exacts**, avec une donnée proxy transparente, prête à être reconnectée à un vrai flux en production.
+Les panels Circana / Beauty Research sont propriétaires et inaccessibles pour un projet portfolio. La démarche : **reproduire une méthodologie et un pipeline illustratifs**, avec une donnée proxy transparente, prête à être reconnectée à un vrai flux en production.
 
 ### Sur la taille du marché proxy
 
-Total 2025 : **≈ 6,37 Md€ de sell-out proxy annuel**. Ce chiffre est volontairement distinct du CA Dior publié par LVMH (8 174 M€, lettre janvier 2026) : un panel sell-out mesure la consommation finale, pas les ventes de la marque à ses distributeurs. Le mot **proxy** doit systématiquement accompagner ce chiffre.
+Total 2025 : **≈ 6,37 Md€ de sell-out proxy annuel**. Ce chiffre est un résultat du générateur synthétique, et non une estimation du CA Dior. Les 8 174 M€ publiés par LVMH pour 2025 correspondent à toute la division Parfums & Cosmétiques (Dior, Guerlain, Givenchy, etc.), pas à Dior seul. [Source officielle LVMH](https://www.lvmh.com/fr/publications/performance-solide-dans-un-contexte-economique-et-geopolitique-mondial-perturbe). Les panels sell-out et les ventes de marque ne sont pas directement comparables. Le mot **proxy** doit systématiquement accompagner ce chiffre.
 
 ## Structure du projet
 
@@ -30,8 +30,8 @@ dior-market-intelligence/
 │   └── dashboard_full.json             # payload complet du dashboard
 ├── src/
 │   ├── 01_build_proxy_data.py          # génération proxy : scénarios Chine + modèle de stock
-│   ├── 02_growth_forecast.py           # harmonisation, YoY/QoQ, forecast + backtest rolling-origin
-│   └── 03_lifecycle_survival.py        # Kaplan-Meier par segment + table de décision
+│   ├── 02_growth_forecast.py           # harmonisation, YoY/QoQ, comparaison naïf saisonnier / Holt + rolling-origin
+│   └── 03_lifecycle_survival.py        # Kaplan-Meier descriptif par segment + hypothèses
 ├── dashboard/
 │   └── index.html                      # dashboard interactif (ouvrir dans un navigateur)
 ├── note/
@@ -57,7 +57,7 @@ dior-market-intelligence/
 
 ## Limites assumées (à dire explicitement en entretien)
 
-- 8 à 10 points trimestriels par région : aucun forecast automatique n'est robuste au sens statistique strict. Le MAPE (~9-10%) le montre plutôt que de le cacher.
+- 8 à 10 points trimestriels par région : aucun forecast automatique n’est robuste au sens statistique strict. Sur les mêmes 3 origines et un horizon de deux trimestres, le naïf saisonnier bat Holt amorti sur les 4 régions (MAPE ~0,88–4,89 % contre ~9–10 %). La sélection et l’évaluation reposent sur les mêmes folds : aucun test externe, aucun intervalle de confiance calibré.
 - Le rebond Chine n'est jamais un fait : c'est un choix de scénario documenté et modifiable.
 - Le modèle de stock est une approximation (couverture cible fixe par saison) — un vrai flux retail intégrerait aussi les ruptures et les promotions.
 - En production, il faudrait 12 à 16 trimestres d'historique réel avant tout usage budgétaire ferme.
@@ -69,10 +69,19 @@ pip install -r requirements.txt
 python src/01_build_proxy_data.py
 python src/02_growth_forecast.py
 python src/03_lifecycle_survival.py
+python src/04_build_dashboard.py
+python -m unittest discover -s tests
 ```
 
-Puis régénérer le dashboard en réinjectant `data/dashboard_full.json` dans `dashboard/template.html` (placeholder `__DATA_JSON__`).
+Le script 04 assemble les JSON stricts, les indicateurs publics et les deux copies HTML à partir du template. La note stratégique est un livrable distinct, non régénéré automatiquement.
 
 ## Prochaine étape naturelle (si le poste le permet)
 
 Remplacer `monthly_proxy_sellout.csv` par une vraie extraction Circana/Beauty Research via connecteur SQL/API — le pipeline (agrégation, KPIs, forecast, backtest, dashboard) reste inchangé.
+
+### Précautions d’interprétation
+
+- Le modèle saisonnier naïf répète le trimestre de l’année précédente. Holt amorti est une alternative ; le choix sur les trois mêmes fenêtres n'est pas une validation externe. La sélection est illustrative, aucune incertitude probabiliste fiable n'est estimée.
+- Le simulateur part des projections T+1/T+2, applique séparément un facteur Chine sur les valeurs Chine (hypothèse de sensibilité) et multiplie les facteurs prix et volume. Le graphique Chine affiche un historique contrefactuel séparé des projections.
+- Les indicateurs publics ont leur source primaire, période, définition et périmètre. Croissance organique mondiale, croissance comparable ajustée et ventes USD du marché américain ne permettent pas un classement direct de performance.
+- Sur dix lancements synthétiques, l’échantillon haute parfumerie est d’une seule observation ; la décroissance est imposée par segment. Kaplan-Meier mesure le temps depuis le lancement jusqu’à une baisse sous 50 % du maximum observé après ce maximum ; une observation sans événement est censurée à la dernière semaine, un événement à la dernière semaine est observé. La démonstration actuelle ne contient aucun événement censuré. Les recommandations ne sont que des hypothèses à tester.

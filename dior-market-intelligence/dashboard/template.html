@@ -26,19 +26,19 @@
 </script>
 <style>
   :root {
-    --background: #15130f;
-    --card: #201c17;
-    --card-soft: #292319;
-    --foreground: #f2eee4;
-    --muted: #a89d8c;
-    --gold: #c9a769;
-    --gold-soft: #e2d09f;
-    --gold-deep: #8a6b3f;
-    --border: rgba(201,167,105,0.18);
-    --border-strong: rgba(201,167,105,0.4);
+    --background: #040305;
+    --card: #191114;
+    --card-soft: #2c2024;
+    --foreground: #f6ece9;
+    --muted: #fffdfe;
+    --gold: #fffafacc;
+    --gold-soft: #eec3c9;
+    --gold-deep: #9c5b68;
+    --border: rgba(219,145,160,0.18);
+    --border-strong: rgba(219,145,160,0.42);
     --positive: #86c39e;
     --negative: #cf7a63;
-    --warn: #c99a55;
+    --warn: #d9b877;
     --radius: 2px;
     --font-display: 'Cormorant Garamond', Georgia, serif;
     --font-sans: 'Jost', 'Helvetica Neue', Arial, sans-serif;
@@ -52,8 +52,54 @@
   h1, h2, h3 { font-family: var(--font-display); font-weight: 300; margin: 0; }
   .veil {
     position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background: radial-gradient(120% 90% at 50% -10%, rgba(201,167,105,0.14), transparent 62%);
+    background: radial-gradient(120% 90% at 50% -10%, rgba(211,145,160,0.14), transparent 62%);
   }
+  /* grain subtil pour la profondeur "print de luxe" */
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.035; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' /%3E%3C/svg%3E");
+  }
+  /* canvas particules dorées flottantes */
+  #particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+  /* ===== PRELOADER : logo Dior (Christian Dior + monogramme CD) ===== */
+  #preloader {
+    position: fixed; inset: 0; z-index: 100; background: var(--background);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
+    transition: opacity 1s ease, visibility 1s ease;
+  }
+  #preloader.done { opacity: 0; visibility: hidden; }
+
+  /* "CHRISTIAN DIOR" — apparait lettre par lettre */
+  #preloader .wordmark {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(22px, 4.4vw, 40px); letter-spacing: 0.02em; color: var(--gold-soft);
+    display: flex; gap: 0.14em;
+  }
+  #preloader .wordmark b { font-weight: 500; }
+  #preloader .wordmark span {
+    display: inline-block; opacity: 0; transform: translateY(10px);
+    animation: cd-word 0.7s cubic-bezier(0.2,1,0.3,1) forwards;
+  }
+  @keyframes cd-word { to { opacity: 1; transform: none; } }
+
+  /* Monogramme CD entrelacé (SVG texte qui se trace puis se remplit) */
+  #preloader .cd-mono { width: clamp(120px,20vw,168px); height: auto; overflow: visible; }
+  #preloader .cd-mono text {
+    font-family: var(--font-display); font-weight: 500;
+    fill: transparent; stroke: var(--gold); stroke-width: 1.1;
+    stroke-dasharray: 480; stroke-dashoffset: 480;
+    animation: cd-trace 2s cubic-bezier(0.65,0,0.35,1) forwards, cd-fill 0.9s ease 1.9s forwards;
+  }
+  #preloader .cd-mono .c-letter { animation-delay: 0.5s, 2.4s; }
+  #preloader .cd-mono .d-letter { animation-delay: 0.85s, 2.6s; }
+  @keyframes cd-trace { to { stroke-dashoffset: 0; } }
+  @keyframes cd-fill { to { fill: var(--gold); stroke-width: 0.4; } }
+
+  #preloader .load-bar { width: 150px; height: 1px; background: rgba(211,145,160,0.15); overflow: hidden; margin-top: 4px; }
+  #preloader .load-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,var(--gold-deep),var(--gold-soft)); animation: loadbar 3s ease forwards; }
+  @keyframes loadbar { to { width: 100%; } }
+
   .container { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 56px 24px 60px; }
 
   .tracking-luxe { letter-spacing: 0.28em; }
@@ -68,16 +114,38 @@
   @keyframes rise-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
   .animate-rise { animation: rise-in 0.9s cubic-bezier(0.22,1,0.36,1) both; }
   @keyframes shimmer-sweep { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
-  .shimmer-line { background: linear-gradient(90deg, transparent, rgba(201,167,105,0.7), transparent); background-size: 200% 100%; animation: shimmer-sweep 6s linear infinite; }
+  .shimmer-line { background: linear-gradient(90deg, transparent, rgba(211,145,160,0.7), transparent); background-size: 200% 100%; animation: shimmer-sweep 6s linear infinite; }
+
+  /* ===== RÉVÉLATION AU SCROLL ===== */
+  .reveal { opacity: 0; transform: translateY(34px); transition: opacity 1s cubic-bezier(0.22,1,0.36,1), transform 1s cubic-bezier(0.22,1,0.36,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  .reveal.d1 { transition-delay: 0.08s; }
+  .reveal.d2 { transition-delay: 0.16s; }
+
+  /* ===== HERO : entrée en cascade ===== */
+  @keyframes hero-letter { from { opacity: 0; transform: translateY(28px) rotateX(40deg); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+  .hero-title span.word { display: inline-block; }
+  .hero-title .word > i { display: inline-block; font-style: normal; opacity: 0; animation: hero-letter 0.9s cubic-bezier(0.2,1,0.3,1) both; }
+  @keyframes veil-breathe { 0%,100% { opacity: 0.85; } 50% { opacity: 1.15; } }
+  .veil { animation: veil-breathe 9s ease-in-out infinite; }
 
   .surface-luxe {
+    position: relative;
     background: linear-gradient(160deg, color-mix(in oklab, var(--card) 96%, var(--gold) 4%), var(--card));
     border: 1px solid var(--border);
     box-shadow: 0 24px 60px -30px rgba(0,0,0,0.9);
     border-radius: var(--radius);
     transition: border-color .4s ease, box-shadow .5s ease, transform .5s cubic-bezier(0.22,1,0.36,1);
   }
-  .surface-luxe:hover { border-color: var(--border-strong); box-shadow: 0 0 0 1px rgba(201,167,105,0.26), 0 18px 50px -32px rgba(201,167,105,0.55); transform: translateY(-2px); }
+  /* lueur rose dorée qui suit le curseur */
+  .surface-luxe::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+    opacity: 0; transition: opacity .5s ease;
+    background: radial-gradient(340px circle at var(--mx,50%) var(--my,50%), rgba(238,195,201,0.10), transparent 60%);
+  }
+  .surface-luxe:hover::before { opacity: 1; }
+  .surface-luxe > * { position: relative; z-index: 1; }
+  .surface-luxe:hover { border-color: var(--border-strong); box-shadow: 0 0 0 1px rgba(211,145,160,0.26), 0 18px 50px -32px rgba(211,145,160,0.55); transform: translateY(-3px); }
 
   header.hero { text-align: center; }
   header.hero .eyebrow { font-size: 10px; text-transform: uppercase; color: var(--gold); }
@@ -114,7 +182,7 @@
 
   table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   table.data-table th { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.2em; font-weight: 500; }
-  table.data-table td { padding: 9px 10px; border-bottom: 1px solid rgba(201,167,105,0.08); color: var(--foreground); }
+  table.data-table td { padding: 9px 10px; border-bottom: 1px solid rgba(211,145,160,0.08); color: var(--foreground); }
   table.data-table tr:last-child td { border-bottom: none; }
   .tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 20px; letter-spacing: 0.03em; }
   .tag.short { background: rgba(207,122,99,0.18); color: var(--negative); }
@@ -127,15 +195,18 @@
   .simulator .desc { margin-top: 6px; max-width: 640px; font-size: 12px; color: var(--muted); line-height: 1.6; }
   .simulator .hr { margin: 26px 0; }
   .scenario-select { display: flex; gap: 10px; margin-bottom: 26px; flex-wrap: wrap; }
-  .scenario-btn { padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: transparent; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; color: var(--muted); }
-  .scenario-btn.active { background: var(--gold); color: #15130f; border-color: var(--gold); font-weight: 600; }
+  .scenario-btn { padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: transparent; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; color: var(--muted); transition: all .4s cubic-bezier(0.22,1,0.36,1); }
+  .scenario-btn:hover { border-color: var(--gold); color: var(--gold-soft); transform: translateY(-1px); }
+  .scenario-btn.active { background: var(--gold); color: #17111a; border-color: var(--gold); font-weight: 600; box-shadow: 0 6px 20px -8px rgba(211,145,160,0.7); }
   .sim-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; }
   .slider-group label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.16em; color: var(--muted); white-space: nowrap; }
   .slider-group .val { font-family: var(--font-display); font-size: 24px; color: var(--gold); }
   .slider-group input[type=range] { width: 100%; margin-top: 12px; height: 3px; -webkit-appearance: none; appearance: none; border-radius: 4px; background: var(--card-soft); }
-  .slider-group input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); cursor: pointer; }
+  .slider-group input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--gold); cursor: pointer; box-shadow: 0 0 0 4px rgba(211,145,160,0.14), 0 0 14px -2px rgba(238,195,201,0.8); transition: box-shadow .3s ease, transform .2s ease; }
+  .slider-group input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); box-shadow: 0 0 0 6px rgba(211,145,160,0.2), 0 0 18px 0 rgba(238,195,201,0.9); }
+  .slider-group input[type=range]::-moz-range-thumb { width: 15px; height: 15px; border: none; border-radius: 50%; background: var(--gold); cursor: pointer; box-shadow: 0 0 12px -2px rgba(238,195,201,0.8); }
   .sim-results-grid { margin-top: 36px; display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
-  .sim-result { border: 1px solid var(--border); background: rgba(201,167,105,0.05); padding: 16px; }
+  .sim-result { border: 1px solid var(--border); background: rgba(211,145,160,0.05); padding: 16px; }
   .sim-result .l { font-size: 9px; text-transform: uppercase; letter-spacing: 0.2em; color: var(--muted); }
   .sim-result .v { margin-top: 8px; font-family: var(--font-display); font-size: 22px; color: var(--gold); }
   .sim-impact { margin-top: 18px; font-size: 12px; color: var(--muted); }
@@ -157,29 +228,40 @@
 </style>
 </head>
 <body>
+<div id="preloader">
+  <div class="wordmark" id="wordmark"></div>
+  <svg class="cd-mono" viewBox="0 0 200 120" aria-label="Dior">
+    <!-- Monogramme CD : le C et le D se chevauchent, comme le logo réel -->
+    <text class="c-letter" x="58" y="98" font-size="118" text-anchor="middle">C</text>
+    <text class="d-letter" x="122" y="98" font-size="118" text-anchor="middle">D</text>
+  </svg>
+  <div class="load-bar"><i></i></div>
+</div>
+<canvas id="particles"></canvas>
+<div class="grain"></div>
 <div class="veil"></div>
 <div class="container">
 
   <header class="hero animate-rise">
     <p class="eyebrow tracking-luxe">Portfolio · Sanae Najimi</p>
-    <h1><span class="text-gradient-gold">DIOR</span> BEAUTY</h1>
+    <h1 class="hero-title" id="hero-title"><span class="text-gradient-gold" data-word="DIOR"></span> <span data-word="BEAUTY"></span></h1>
     <div class="divider-row"><div class="hairline-gold"></div><span>Market Intelligence Prototype</span><div class="hairline-gold"></div></div>
-    <p class="lede">Proxy sell-out analytics &amp; product lifecycle modeling — sell-out/sell-in tracking, benchmark concurrentiel, scénarios de croissance</p>
+    <p class="lede">Proxy sell-out analytics &amp; product lifecycle modeling — sell-out/sell-in tracking, indicateurs publics de contexte, scénarios de croissance</p>
     <div class="region-tabs" id="region-tabs"></div>
   </header>
 
   <section class="kpi-row" id="kpi-row"></section>
 
-  <div class="section-label">Sell-out proxy — vue d'ensemble</div>
-  <div class="section-desc">Données simulées, calibrées sur des ordres de grandeur publics — méthodologie en bas de page</div>
+  <div class="section-label reveal">Sell-out proxy — vue d'ensemble</div>
+  <div class="section-desc">Données entièrement simulées, hypothèses de volume non calibrées sur les ventes Dior — méthodologie en bas de page</div>
   <section class="panel-row">
-    <div class="surface-luxe panel animate-rise">
+    <div class="surface-luxe panel reveal">
       <h3>Sell-out mensuel par région</h3>
-      <p class="desc">Harmonisation mensuelle multi-région — sélectionner une région ci-dessus pour l'isoler</p>
+      <p class="desc">Harmonisation mensuelle multi-région, avant agrégation trimestrielle</p>
       <div class="hairline-gold hr"></div>
       <canvas id="chart-monthly"></canvas>
     </div>
-    <div class="surface-luxe panel animate-rise">
+    <div class="surface-luxe panel reveal d1">
       <h3>Mix produit</h3>
       <p class="desc">12 derniers mois, part du sell-out proxy</p>
       <div class="hairline-gold hr"></div>
@@ -187,66 +269,66 @@
     </div>
   </section>
 
-  <div class="section-label">Sell-in &amp; couverture de stock</div>
+  <div class="section-label reveal">Sell-in &amp; couverture de stock</div>
   <div class="section-desc">Sell-in dérivé d'un modèle de stock cible (Stock_t = Stock_t-1 + SellIn_t − SellOut_t), pas d'un ratio</div>
   <section class="panel-row two">
-    <div class="surface-luxe panel animate-rise">
+    <div class="surface-luxe panel reveal">
       <h3>Sell-out · sell-in · stock</h3>
       <p class="desc">Constitution de stock avant Noël, déstockage post-fêtes</p>
       <div class="hairline-gold hr"></div>
       <canvas id="chart-stock"></canvas>
     </div>
-    <div class="surface-luxe panel animate-rise">
-      <h3>Benchmark concurrentiel</h3>
-      <p class="desc">Croissance organique publiée — LVMH, L'Oréal, Circana</p>
+    <div class="surface-luxe panel reveal d1">
+      <h3>Indicateurs publics de contexte</h3>
+      <p class="desc">Périodes, périmètres et bases de croissance distincts. Pas un classement de performance.</p>
       <div class="hairline-gold hr"></div>
-      <canvas id="chart-benchmark"></canvas>
+      <table class="data-table" id="context-table"></table>
     </div>
   </section>
 
-  <div class="section-label">Chine — scénario, pas fait établi</div>
+  <div class="section-label reveal">Chine — scénario, pas fait établi</div>
   <div class="section-desc">"Comment savez-vous que le rebond Chine est de +X% ?" — 3 hypothèses explicites plutôt qu'une affirmation</div>
   <section class="panel-row two">
-    <div class="surface-luxe panel animate-rise">
-      <h3>Sell-out Chine — bearish / base / bullish</h3>
+    <div class="surface-luxe panel reveal">
+      <h3>Historique Chine contrefactuel — bearish / base / bullish</h3>
       <div class="hairline-gold hr"></div>
       <canvas id="chart-china-scenarios"></canvas>
     </div>
-    <div class="surface-luxe panel animate-rise">
+    <div class="surface-luxe panel reveal d1">
       <h3>Validation du forecast</h3>
-      <p class="desc">Backtest rolling-origin — MAPE / RMSE mesurés, pas un fit "en confiance"</p>
+      <p class="desc">Backtest sur mêmes 3 origines et horizon 2 trimestres : naïf saisonnier vs Holt amorti. Choix par MAPE, pas une validation externe.</p>
       <div class="hairline-gold hr"></div>
       <table class="data-table" id="backtest-table"></table>
     </div>
   </section>
 
-  <div class="section-label">Cycle de vie des lancements</div>
-  <div class="section-desc">Méthodologie Kaplan-Meier (ChronoRisk), enrichie d'une dimension segment et d'une table de décision</div>
+  <div class="section-label reveal">Cycle de vie des lancements</div>
+  <div class="section-desc">Kaplan-Meier illustratif sur dix lancements simulés (petits effectifs, événements et censure indiqués). Aucune validation de comportements réels.</div>
   <section class="panel-row two">
-    <div class="surface-luxe panel animate-rise">
+    <div class="surface-luxe panel reveal">
       <h3>Courbe de survie globale</h3>
-      <p class="desc">Probabilité de vélocité &gt; 50% du pic</p>
+      <p class="desc">Temps depuis lancement jusqu'à la première baisse sous 50% du pic observé, après celui-ci</p>
       <div class="hairline-gold hr"></div>
       <canvas id="chart-survival"></canvas>
     </div>
-    <div class="surface-luxe panel animate-rise">
-      <h3>Demi-vie médiane par segment</h3>
+    <div class="surface-luxe panel reveal d1">
+      <h3>Médiane illustrée par segment (effectifs faibles)</h3>
       <div class="hairline-gold hr"></div>
       <canvas id="chart-segment"></canvas>
     </div>
   </section>
 
-  <div class="surface-luxe panel animate-rise" style="margin-top:20px;">
+  <div class="surface-luxe panel reveal" style="margin-top:20px;">
     <h3>Table de décision</h3>
-    <p class="desc">Half-life → action concrète</p>
+    <p class="desc">Hypothèses d'action à tester, pas de recommandations validées</p>
     <div class="hairline-gold hr"></div>
     <table class="data-table" id="decision-table"></table>
   </div>
 
-  <section class="surface-luxe simulator animate-rise">
+  <section class="surface-luxe simulator reveal">
     <p class="eyebrow">Format 3YP</p>
     <h3>Simulateur d'hypothèses de croissance</h3>
-    <p class="desc">Effet mix-prix, effet volume, et scénario Chine — projection des 2 prochains trimestres</p>
+    <p class="desc">Effets prix et volume multiplicatifs et sensibilité Chine appliqués aux vrais horizons futurs du forecast</p>
     <div class="hairline-gold hr"></div>
     <div class="scenario-select" id="china-scenario-select"></div>
     <div class="sim-grid">
@@ -265,16 +347,16 @@
     <div class="sim-results-grid" id="sim-results"></div>
   </section>
 
-  <section class="surface-luxe note-section animate-rise">
+  <section class="surface-luxe note-section reveal">
     <h3>Méthodologie</h3>
     <div class="hairline-gold hr"></div>
-    <p>Ce dashboard combine (1) des chiffres <b>réels et sourcés</b> (résultats trimestriels LVMH, L'Oréal, Circana — benchmark concurrentiel) et (2) un jeu de données <b>simulé</b> reproduisant la granularité d'un panel sell-out/sell-in type Circana/Beauty Research, calibré sur des ordres de grandeur publics. Le sell-in est dérivé d'un modèle de stock cible explicite. Objectif : démontrer la méthodologie — harmonisation, KPIs, projections, scénarios, décision — avec un pipeline prêt à être reconnecté à un vrai flux Circana en production.</p>
+    <p>Ce dashboard combine (1) des chiffres <b>réels et sourcés</b> (résultats trimestriels LVMH, L'Oréal, Circana — indicateurs publics de contexte) et (2) un jeu de données <b>simulé</b> reproduisant la granularité d'un panel sell-out/sell-in type Circana/Beauty Research, fondé sur des hypothèses synthétiques, non calibré sur les ventes Dior. Le sell-in est dérivé d'un modèle de stock cible explicite. Objectif : démontrer la méthodologie — harmonisation, KPIs, projections, scénarios, décision — avec un pipeline illustratif qui nécessiterait validation et adaptation à de vrais contrats de données.</p>
   </section>
 
-  <section class="surface-luxe note-section limits animate-rise">
+  <section class="surface-luxe note-section limits reveal">
     <h3>Limites assumées</h3>
     <div class="hairline-gold hr"></div>
-    <p>Avec 8 points trimestriels par région, aucun forecast n'est robuste au sens strict : le MAPE du backtest (~9-10%) le montre plutôt que de le cacher. Le rebond Chine est un choix de scénario, jamais une affirmation. En production, 12 à 16 trimestres d'historique réel seraient nécessaires avant tout usage budgétaire ferme.</p>
+    <p>Huit points trimestriels et trois origines de validation ne permettent pas de conclure à une robustesse en production. La méthode au plus faible MAPE sur ces mêmes folds est retenue pour cette démonstration ; aucune couverture probabiliste n’est annoncée. Les courbes de lancement imposent des rythmes de décroissance différents par segment : leurs résultats sont illustratifs, pas une preuve de différence de fidélité. Le rebond Chine est un scénario, jamais un fait.</p>
   </section>
 
   <footer class="foot">
@@ -286,18 +368,140 @@
 <script>
 const DATA = __DATA_JSON__;
 
-const GOLD = '#c9a769', GOLD_SOFT = '#e2d09f', GOLD_DEEP = '#8a6b3f';
-const MUTED = '#a89d8c', BORDER = 'rgba(201,167,105,0.14)', FG = '#f2eee4';
+/* ============================================================
+   MOTEUR D'EXPÉRIENCE — preloader, hero, particules, reveal
+   ============================================================ */
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// --- Preloader wordmark "CHRISTIAN DIOR" en cascade ---
+(function buildWordmark() {
+  const wm = document.getElementById('wordmark');
+  if (!wm) return;
+  const text = 'Christian\u00A0Dior';
+  wm.innerHTML = [...text].map((ch, i) =>
+    `<span style="animation-delay:${i * 0.05}s">${ch === '\u00A0' ? '&nbsp;' : ch}</span>`
+  ).join('');
+})();
+
+// --- Hero : découpe chaque mot en lettres animées en cascade ---
+(function heroLetters() {
+  const title = document.getElementById('hero-title');
+  if (!title) return;
+  title.querySelectorAll('[data-word]').forEach((span, wi) => {
+    const word = span.getAttribute('data-word');
+    span.innerHTML = [...word].map((ch, i) =>
+      `<i style="animation-delay:${1.0 + wi * 0.35 + i * 0.05}s">${ch}</i>`
+    ).join('');
+  });
+})();
+
+// --- Preloader : disparaît une fois la page prête ---
+window.addEventListener('load', () => {
+  const pre = document.getElementById('preloader');
+  if (!pre) return;
+  setTimeout(() => pre.classList.add('done'), prefersReduced ? 200 : 3600);
+});
+
+// --- Particules dorées flottantes ---
+(function particles() {
+  if (prefersReduced) return;
+  const canvas = document.getElementById('particles');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w, h, dots;
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    const count = Math.min(46, Math.floor(w / 34));
+    dots = Array.from({ length: count }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 1.6 + 0.4,
+      vy: -(Math.random() * 0.28 + 0.05),
+      vx: (Math.random() - 0.5) * 0.12,
+      a: Math.random() * 0.5 + 0.15,
+      tw: Math.random() * Math.PI * 2,
+    }));
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    for (const d of dots) {
+      d.y += d.vy; d.x += d.vx; d.tw += 0.02;
+      if (d.y < -6) { d.y = h + 6; d.x = Math.random() * w; }
+      const flick = 0.6 + 0.4 * Math.sin(d.tw);
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(238,195,201,${d.a * flick})`;
+      ctx.shadowBlur = 6; ctx.shadowColor = 'rgba(211,145,160,0.6)';
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+// --- Révélation au scroll (IntersectionObserver) ---
+(function scrollReveal() {
+  const els = document.querySelectorAll('.reveal');
+  if (prefersReduced) { els.forEach(e => e.classList.add('in')); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  els.forEach(e => io.observe(e));
+})();
+
+// --- Lueur qui suit le curseur sur les cartes ---
+(function cursorGlow() {
+  if (prefersReduced) return;
+  document.addEventListener('pointermove', (e) => {
+    const card = e.target.closest('.surface-luxe');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
+})();
+
+// --- Compteur animé (ease-out) pour les chiffres KPI ---
+function animateCount(el, target, opts = {}) {
+  if (prefersReduced) { el.textContent = opts.format ? opts.format(target) : target; return; }
+  const dur = 1400, t0 = performance.now();
+  const prefix = opts.prefix || '', suffix = opts.suffix || '';
+  function frame(now) {
+    const p = Math.min((now - t0) / dur, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const val = target * eased;
+    el.textContent = prefix + (opts.format ? opts.format(val) : Math.round(val)) + suffix;
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+const GOLD = '#d391a0', GOLD_SOFT = '#eec3c9', GOLD_DEEP = '#9c5b68';
+const MUTED = '#ab8f96', BORDER = 'rgba(211,145,160,0.14)', FG = '#f6ece9';
 const POSITIVE = '#86c39e', NEGATIVE = '#cf7a63';
+// Palette catégorielle pour les comparaisons (régions, entités, mix) : teintes
+// franchement distinctes (rose / or / prune / sauge), pas de simples variations
+// de la même couleur -- pour qu'on distingue France/US/Chine au premier coup d'oeil.
+const SERIES_COLORS = ['#d391a0', '#d9b877', '#8b6fae', '#6f9a8d'];
 Chart.defaults.font.family = "'Jost', sans-serif";
 Chart.defaults.font.size = 11;
 Chart.defaults.color = MUTED;
+if (!prefersReduced) {
+  Chart.defaults.animation = { duration: 1200, easing: 'easeOutCubic' };
+  Chart.defaults.animations = {
+    y: { from: (ctx) => ctx.chart.scales.y ? ctx.chart.scales.y.getPixelForValue(0) : undefined },
+  };
+} else {
+  Chart.defaults.animation = false;
+}
 
 function fmt(v) { return v.toLocaleString('fr-FR', {maximumFractionDigits: 1}); }
 
 const tooltipStyle = {
-  backgroundColor: '#201c17',
-  borderColor: 'rgba(201,167,105,0.35)',
+  backgroundColor: '#241a1e',
+  borderColor: 'rgba(211,145,160,0.35)',
   borderWidth: 1,
   titleColor: GOLD,
   bodyColor: FG,
@@ -312,32 +516,50 @@ const tickStyle = { color: MUTED, font: { size: 10 } };
 // ---------- Region tabs ----------
 const regions = ['France', 'Etats-Unis', 'Chine', 'Reste du Monde'];
 const tabsDiv = document.getElementById('region-tabs');
-tabsDiv.innerHTML = ['Monde', ...regions].map(r =>
-  `<button class="region-tab ${r === 'Monde' ? 'active' : ''}" data-region="${r}">${r}</button>`
-).join('');
+tabsDiv.innerHTML = `<button class="region-tab active" data-region="Monde">Monde</button>`+regions.map(r=>`<button class="region-tab" data-region="${r}">${r}</button>`).join('');
 let selectedRegion = 'Monde';
 
 // ---------- KPI cards ----------
 const kpiRow = document.getElementById('kpi-row');
 const k = DATA.kpis;
 const kpis = [
-  {label: 'Sell-out proxy 2025 (FY)', value: fmt(k.sellout_total_2025_meur) + ' M€', note: 'estimation annuelle, proxy'},
-  {label: 'Croissance globale YoY', value: '+' + k.global_growth_yoy_pct + '%', note: 'dernier trimestre vs N-1', positive: true},
-  {label: 'Croissance Chine YoY', value: '+' + k.china_growth_yoy_pct + '%', note: 'scénario base', positive: true},
-  {label: 'Couverture de stock', value: k.couverture_semaines_actuelle + ' sem.', note: 'stock / sell-out hebdo moyen'},
+  {label: 'Sell-out proxy 2025 (FY)', target: k.sellout_total_2025_meur, suffix: ' M€', fmt: v => fmt(v), note: 'estimation annuelle, proxy'},
+  {label: 'Croissance globale YoY', target: k.global_growth_yoy_pct, prefix: k.global_growth_yoy_pct>=0?'+':'', suffix: '%', fmt: v => v.toFixed(1), note: 'dernier trimestre vs N-1 (proxy)', positive: k.global_growth_yoy_pct>=0},
+  {label: 'Croissance Chine YoY', target: k.china_growth_yoy_pct, prefix: k.china_growth_yoy_pct>=0?'+':'', suffix: '%', fmt: v => v.toFixed(1), note: k.china_growth_yoy_period+' vs N-1, scénario base', positive: k.china_growth_yoy_pct>=0},
+  {label: 'Couverture de stock', target: k.couverture_semaines_actuelle, suffix: ' sem.', fmt: v => v.toFixed(1), note: 'stock / sell-out hebdo moyen'},
 ];
 kpiRow.innerHTML = kpis.map((x, i) => `
-  <div class="surface-luxe kpi-card animate-rise" style="animation-delay:${i*80}ms">
+  <div class="surface-luxe kpi-card reveal ${i % 2 ? 'd1' : ''}">
     <div class="shimmer-line" style="position:absolute;inset-inline:0;top:0;height:1px;"></div>
     <div class="label tracking-luxe">${x.label}</div>
-    <div class="value text-gradient-gold">${x.value}</div>
+    <div class="value text-gradient-gold" id="kpi-val-${i}">${x.prefix || ''}0${x.suffix || ''}</div>
     <div class="note ${x.positive ? 'positive' : ''}">${x.note}</div>
   </div>`).join('');
+
+// re-observe the freshly-created KPI reveals + trigger count-up when visible
+(function kpiCountup() {
+  const cards = [...kpiRow.querySelectorAll('.kpi-card')];
+  if (prefersReduced) {
+    cards.forEach((c, i) => { c.classList.add('in'); document.getElementById(`kpi-val-${i}`).textContent = (kpis[i].prefix||'') + kpis[i].fmt(kpis[i].target) + (kpis[i].suffix||''); });
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      const i = cards.indexOf(e.target);
+      setTimeout(() => animateCount(document.getElementById(`kpi-val-${i}`), kpis[i].target,
+        { prefix: kpis[i].prefix, suffix: kpis[i].suffix, format: kpis[i].fmt }), 180);
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.3 });
+  cards.forEach(c => io.observe(c));
+})();
 
 // ---------- Monthly regional chart ----------
 const monthly = DATA.monthly_region;
 const months = monthly.map(r => r.mois);
-const regionColors = { 'France': GOLD, 'Etats-Unis': GOLD_SOFT, 'Chine': GOLD_DEEP, 'Reste du Monde': MUTED };
+const regionColors = { 'France': SERIES_COLORS[0], 'Etats-Unis': SERIES_COLORS[1], 'Chine': SERIES_COLORS[2], 'Reste du Monde': SERIES_COLORS[3] };
 let monthlyChart;
 function renderMonthlyChart() {
   const ctx = document.getElementById('chart-monthly');
@@ -370,10 +592,10 @@ tabsDiv.querySelectorAll('.region-tab').forEach(btn => {
 
 // ---------- Mix chart ----------
 const mix = DATA.kpis.mix_ligne_produit_pct;
-const mixColors = [GOLD, GOLD_SOFT, GOLD_DEEP, MUTED];
+const mixColors = SERIES_COLORS;
 new Chart(document.getElementById('chart-mix'), {
   type: 'doughnut',
-  data: { labels: Object.keys(mix), datasets: [{ data: Object.values(mix), backgroundColor: mixColors, borderColor: '#201c17', borderWidth: 2 }] },
+  data: { labels: Object.keys(mix), datasets: [{ data: Object.values(mix), backgroundColor: mixColors, borderColor: '#241a1e', borderWidth: 2 }] },
   options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, color: MUTED } }, tooltip: tooltipStyle } }
 });
 
@@ -382,29 +604,18 @@ const stockData = DATA.monthly_stock;
 new Chart(document.getElementById('chart-stock'), {
   type: 'line',
   data: { labels: stockData.map(r => r.mois), datasets: [
-    { label: 'Sell-out', data: stockData.map(r => r.sellout_meur), borderColor: GOLD, backgroundColor: GOLD + '18', borderWidth: 2, tension: 0.3, pointRadius: 0 },
+    { label: 'Sell-out', data: stockData.map(r => r.sellout_meur), borderColor: MUTED, backgroundColor: MUTED + '18', borderWidth: 2, tension: 0.3, pointRadius: 0 },
     { label: 'Sell-in', data: stockData.map(r => r.sellin_meur), borderColor: GOLD_SOFT, borderWidth: 1.4, borderDash: [4,3], tension: 0.3, pointRadius: 0 },
-    { label: 'Stock', data: stockData.map(r => r.stock_meur), borderColor: MUTED, borderWidth: 1.6, tension: 0.3, pointRadius: 0, yAxisID: 'y1' },
+    { label: 'Stock', data: stockData.map(r => r.stock_meur), borderColor: NEGATIVE, borderWidth: 1.6, tension: 0.3, pointRadius: 0, yAxisID: 'y1' },
   ]},
   options: { responsive: true, interaction: {mode:'index', intersect:false},
     plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, color: MUTED } }, tooltip: tooltipStyle },
     scales: { x: { grid: gridStyle, ticks: tickStyle }, y: { grid: gridStyle, ticks: tickStyle, title:{display:true,text:'Flux (M€)',color:MUTED} }, y1: { position:'right', grid:{display:false}, ticks: tickStyle, title:{display:true,text:'Stock (M€)',color:MUTED} } } }
 });
 
-// ---------- Benchmark chart ----------
+// ---------- Context indicators: do not rank heterogeneous scopes ----------
 const bench = DATA.competitor_benchmark;
-const benchLabels = [...new Set(bench.map(b => b.period))];
-const entities = [...new Set(bench.map(b => b.entity))];
-const entityColors = [GOLD, MUTED, GOLD_DEEP, GOLD_SOFT];
-new Chart(document.getElementById('chart-benchmark'), {
-  type: 'bar',
-  data: { labels: benchLabels, datasets: entities.map((e,i) => ({
-    label: e, data: benchLabels.map(p => { const rec = bench.find(b=>b.period===p && b.entity===e); return rec?rec.growth:null; }),
-    backgroundColor: entityColors[i % entityColors.length],
-  })) },
-  options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, color: MUTED, font:{size:9.5} } }, tooltip: tooltipStyle },
-    scales: { x: { grid: {display:false}, ticks: tickStyle }, y: { grid: gridStyle, ticks: tickStyle, title:{display:true,text:'Croissance publiée (%)',color:MUTED} } } }
-});
+document.getElementById('context-table').innerHTML = `<thead><tr><th>Indicateur</th><th>Période</th><th>Mesure</th><th>Valeur publiée</th></tr></thead><tbody>${bench.map(r=>`<tr><td><a href="${r.source_url}" target="_blank" rel="noopener">${r.entity}</a></td><td>${r.period}</td><td>${r.metric_label} · ${r.scope}</td><td>${r.growth}%</td></tr>`).join('')}</tbody>`;
 
 // ---------- China scenarios ----------
 const chinaScen = DATA.china_scenarios_quarterly;
@@ -423,16 +634,16 @@ new Chart(document.getElementById('chart-china-scenarios'), {
 // ---------- Backtest table ----------
 const backtests = DATA.backtests_by_region;
 document.getElementById('backtest-table').innerHTML = `
-  <thead><tr><th>Région</th><th>MAPE</th><th>RMSE</th><th>Splits</th></tr></thead>
+  <thead><tr><th>Région</th><th>Naïf MAPE</th><th>Holt MAPE</th><th>Modèle retenu</th><th>RMSE</th><th>Splits</th></tr></thead>
   <tbody>${Object.keys(backtests).map(r => { const b = backtests[r];
-    return `<tr><td>${r}</td><td>${b.avg_mape_pct!==null?b.avg_mape_pct+'%':'—'}</td><td>${b.avg_rmse_meur!==null?fmt(b.avg_rmse_meur)+' M€':'—'}</td><td>${b.splits.length}</td></tr>`;
+    return `<tr><td>${r}</td><td>${b.methods.seasonal_naive.avg_mape_pct.toFixed(2)}%</td><td>${b.methods.holt_damped.avg_mape_pct.toFixed(2)}%</td><td>${b.selected_method==='seasonal_naive'?'Naïf saisonnier':'Holt amorti'}</td><td>${fmt(b.avg_rmse_meur)} M€</td><td>${b.splits.length}</td></tr>`;
   }).join('')}</tbody>`;
 
 // ---------- Survival chart ----------
 const curve = DATA.survival_curve;
 new Chart(document.getElementById('chart-survival'), {
   type: 'line',
-  data: { labels: curve.map(c=>c.week), datasets: [{ data: curve.map(c=>c.survival_prob), borderColor: GOLD, backgroundColor: 'rgba(201,167,105,0.18)', fill:true, stepped:true, pointRadius:0 }] },
+  data: { labels: curve.map(c=>c.week), datasets: [{ data: curve.map(c=>c.survival_prob), borderColor: GOLD, backgroundColor: 'rgba(211,145,160,0.18)', fill:true, stepped:true, pointRadius:0 }] },
   options: { plugins: { legend: { display:false }, tooltip: tooltipStyle },
     scales: { x: { grid: gridStyle, ticks: tickStyle, title:{display:true,text:'Semaines',color:MUTED} }, y: { grid: gridStyle, ticks: tickStyle, min:0, max:1 } } }
 });
@@ -441,7 +652,7 @@ new Chart(document.getElementById('chart-survival'), {
 const segMed = DATA.segment_medians;
 new Chart(document.getElementById('chart-segment'), {
   type: 'bar',
-  data: { labels: Object.keys(segMed), datasets: [{ data: Object.values(segMed), backgroundColor: GOLD }] },
+  data: { labels: Object.keys(segMed).map(k=>k+' (n='+DATA.segment_sizes[k]+')'), datasets: [{ data: Object.values(segMed), backgroundColor: GOLD }] },
   options: { indexAxis: 'y', plugins: { legend: { display:false }, tooltip: tooltipStyle },
     scales: { x: { grid: gridStyle, ticks: tickStyle, title:{display:true,text:'Semaines (médiane)',color:MUTED} }, y: { grid:{display:false}, ticks: tickStyle } } }
 });
@@ -451,10 +662,10 @@ const launches = DATA.launches;
 function tagClass(w){ return w<12?'short':(w<15?'standard':'long'); }
 function tagLabel(w){ return w<12?'Courte':(w<15?'Standard':'Longue'); }
 document.getElementById('decision-table').innerHTML = `
-  <thead><tr><th>Lancement</th><th>Segment</th><th>Canal</th><th>Half-life</th><th>Recommandation</th></tr></thead>
+  <thead><tr><th>Lancement</th><th>Segment</th><th>Canal</th><th>Semaines depuis lancement</th><th>Hypothèse à tester</th></tr></thead>
   <tbody>${launches.sort((a,b)=>a.weeks_to_half_life-b.weeks_to_half_life).map(l => `
     <tr><td>${l.launch}</td><td>${l.segment}</td><td>${l.canal}</td>
-    <td><span class="tag ${tagClass(l.weeks_to_half_life)}">${l.weeks_to_half_life} sem. — ${tagLabel(l.weeks_to_half_life)}</span></td>
+    <td><span class="tag ${tagClass(l.weeks_to_half_life)}">${l.weeks_to_half_life} sem. — ${l.censored?'censuré':'événement'}</span></td>
     <td style="color:var(--muted);font-size:11.5px;">${l.recommandation}</td></tr>`).join('')}</tbody>`;
 
 // ---------- Simulator ----------
@@ -485,17 +696,16 @@ function renderSim() {
   const volumeEffect = parseInt(volumeSlider.value)/100;
   priceVal.textContent = (priceSlider.value>=0?'+':'')+priceSlider.value+'%';
   volumeVal.textContent = (volumeSlider.value>=0?'+':'')+volumeSlider.value+'%';
-  const combined = 1 + priceEffect + volumeEffect;
+  const combined = (1 + priceEffect) * (1 + volumeEffect);
 
   const regionTotals = { base: [], scenario: [] };
-  const labels = ['T-1', 'T+1', 'T+2'];
+  const f=forecasts.Chine; const labels=[f.history_quarters.at(-1),...f.forecast_quarters];
   let baseTotal2 = [0,0], scenTotal2 = [0,0];
   Object.keys(forecasts).forEach(region => {
-    let vals;
-    if (region === 'Chine') vals = chinaScen[selectedChinaScenario].values.slice(-2);
-    else vals = forecasts[region].forecast_values;
+    const vals=forecasts[region].forecast_values;
+    const chinaFactor=region==='Chine' ? DATA.china_future_sensitivity[selectedChinaScenario] : 1;
     baseTotal2[0] += vals[0]; baseTotal2[1] += vals[1];
-    scenTotal2[0] += vals[0]*combined; scenTotal2[1] += vals[1]*combined;
+    scenTotal2[0] += vals[0]*chinaFactor*combined; scenTotal2[1] += vals[1]*chinaFactor*combined;
   });
   const lastHistTotal = Object.keys(forecasts).reduce((acc, r) => {
     const h = forecasts[r].history_values;
@@ -507,14 +717,14 @@ function renderSim() {
     type: 'line',
     data: { labels, datasets: [
       { label: 'Base', data: [lastHistTotal, baseTotal2[0], baseTotal2[1]], borderColor: MUTED, borderDash:[4,4], borderWidth:1.4, pointRadius:0, tension:0.3 },
-      { label: 'Scénario', data: [lastHistTotal, scenTotal2[0], scenTotal2[1]], borderColor: GOLD, backgroundColor:'rgba(201,167,105,0.2)', fill:true, borderWidth:2.2, pointRadius:0, tension:0.3 },
+      { label: 'Scénario', data: [lastHistTotal, scenTotal2[0], scenTotal2[1]], borderColor: GOLD, backgroundColor:'rgba(211,145,160,0.2)', fill:true, borderWidth:2.2, pointRadius:0, tension:0.3 },
     ]},
     options: { plugins: { legend:{ position:'bottom', labels:{boxWidth:10, color:MUTED} }, tooltip: tooltipStyle },
       scales: { x:{grid:gridStyle,ticks:tickStyle}, y:{grid:gridStyle,ticks:tickStyle, title:{display:true,text:'M€ (portefeuille)',color:MUTED}} } }
   });
 
   simResults.innerHTML = [
-    {l:'Base T-1', v: fmt(Math.round(lastHistTotal)) + ' M€'},
+    {l:'Dernier trimestre observé', v: fmt(Math.round(lastHistTotal)) + ' M€'},
     {l:'Projection T+1', v: fmt(Math.round(scenTotal2[0])) + ' M€'},
     {l:'Projection T+2', v: fmt(Math.round(scenTotal2[1])) + ' M€'},
   ].map(x => `<div class="sim-result"><div class="l">${x.l}</div><div class="v">${x.v}</div></div>`).join('');

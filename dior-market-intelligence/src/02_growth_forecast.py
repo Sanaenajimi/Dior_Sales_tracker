@@ -5,7 +5,7 @@ Reproduit la mission "hypotheses de croissance, projections de marches" du
 poste Business Analyst BD Dior :
   1. Harmonisation mensuel -> trimestriel
   2. Croissance QoQ, YoY et rolling 12 mois par region
-  3. Projection a 2 trimestres par region (lissage exponentiel a tendance
+  3. Projection a 2 trimestres par region (comparaison avec un naïf saisonnier et lissage exponentiel a tendance
      amortie -- PAS un Holt-Winters complet : 8 points trimestriels ne
      suffisent pas a estimer une saisonnalite propre, celle-ci etant deja
      injectee au niveau mensuel dans 01_build_proxy_data.py)
@@ -60,59 +60,46 @@ q_total["couverture_semaines_moy"] = (q_total["stock_meur"] / (q_total["sellout_
 # l'historique. On simule ce qu'un analyste aurait vu a 2 moments differents,
 # et on mesure l'erreur reelle du forecast sur les trimestres suivants.
 # ----------------------------------------------------------------------------
-def backtest_region(values, min_train=4, horizon=2):
-    """Rolling-origin backtest : pour chaque origine possible, on entraine sur
-    les points disponibles et on projette `horizon` trimestres, qu'on compare
-    aux vraies valeurs. Retourne la liste des erreurs (MAPE, RMSE) par split."""
-    errors = []
-    n = len(values)
-    for origin in range(min_train, n - 1):
-        train = values[:origin]
-        test = values[origin:origin + horizon]
-        if len(test) == 0:
-            continue
-        try:
-            model = ExponentialSmoothing(train, trend="add", damped_trend=True)
-            fit = model.fit()
-            pred = fit.forecast(len(test))
-        except Exception:
-            continue
-        mape = float(np.mean(np.abs((np.array(test) - pred) / np.array(test))) * 100)
-        rmse = float(np.sqrt(np.mean((np.array(test) - pred) ** 2)))
-        errors.append({"origin_quarter_index": origin, "mape_pct": round(mape, 1), "rmse_meur": round(rmse, 1)})
-    return errors
+def seasonal_naive(train, horizon=2):
+    """Repeat the same quarter from the previous year."""
+    if len(train)<4:
+        raise ValueError("Four quarterly observations required")
+    return np.resize(np.asarray(train[-4:],dtype=float),horizon)
 
-backtests = {}
-for region in df["region"].unique():
-    series = q_region[q_region["region"] == region].sort_values("quarter")
-    values = series["sellout_meur"].values
-    splits = backtest_region(values)
-    if splits:
-        avg_mape = round(float(np.mean([s["mape_pct"] for s in splits])), 1)
-        avg_rmse = round(float(np.mean([s["rmse_meur"] for s in splits])), 1)
-    else:
-        avg_mape, avg_rmse = None, None
-    backtests[region] = {"splits": splits, "avg_mape_pct": avg_mape, "avg_rmse_meur": avg_rmse}
+def holt(train,horizon=2):
+    return ExponentialSmoothing(train,trend="add",damped_trend=True).fit().forecast(horizon)
 
-# --- Forecast final (entraine sur tout l'historique dispo) pour chaque region ---
-# Validation rolling-origin ci-dessus deja realisee -- a renforcer en
-# production avec davantage d'historique (12+ trimestres) avant tout usage
-# budgetaire ferme.
-forecasts = {}
+def backtest_region(values,min_train=4,horizon=2):
+    """Compare both methods on identical, complete future horizons without leakage."""
+    errors={"seasonal_naive":[],"holt_damped":[]}
+    for origin in range(min_train,len(values)-horizon+1):
+        train,test=values[:origin],np.asarray(values[origin:origin+horizon])
+        preds={"seasonal_naive":seasonal_naive(train,horizon),"holt_damped":holt(train,horizon)}
+        # MAPE is defined here because every generated sell-out is strictly positive.
+        if (test<=0).any(): raise ValueError("MAPE requires strictly positive actuals")
+        for method,pred in preds.items():
+            errors[method].append({"origin_quarter_index":origin,
+             "mape_pct":float(np.mean(np.abs((test-pred)/test))*100),
+             "rmse_meur":float(np.sqrt(np.mean((test-pred)**2)))})
+    out={}
+    for method,splits in errors.items():
+        out[method]={"splits":splits,"avg_mape_pct":float(np.mean([x["mape_pct"] for x in splits])),
+                     "avg_rmse_meur":float(np.mean([x["rmse_meur"] for x in splits]))}
+    return out
+
+backtests={}
+forecasts={}
 for region in df["region"].unique():
-    series = q_region[q_region["region"] == region].sort_values("quarter")
-    values = series["sellout_meur"].values
-    model = ExponentialSmoothing(values, trend="add", damped_trend=True)
-    fit = model.fit()
-    fcast = fit.forecast(2)
-    resid_std = float(np.std(fit.resid)) if len(fit.resid) else 0.0
-    forecasts[region] = {
-        "history_quarters": series["quarter"].tolist(),
-        "history_values": [round(v, 1) for v in values],
-        "forecast_values": [round(v, 1) for v in fcast],
-        "forecast_ci90_halfwidth": round(1.645 * resid_std, 1),  # intervalle ~90%, approx a partir des residus in-sample
-        "backtest_avg_mape_pct": backtests[region]["avg_mape_pct"],
-    }
+    series=q_region[q_region["region"]==region].sort_values("quarter")
+    values=series["sellout_meur"].to_numpy()
+    scores=backtest_region(values)
+    selected=min(scores,key=lambda m:scores[m]["avg_mape_pct"])
+    backtests[region]={"selected_method":selected,"methods":scores,**scores[selected]}
+    fcast=(seasonal_naive if selected=="seasonal_naive" else holt)(values,2)
+    future=pd.period_range(pd.Period(series["quarter"].iloc[-1],freq="Q")+1,periods=2,freq="Q")
+    forecasts[region]={"history_quarters":series["quarter"].tolist(),"history_values":values.round(1).tolist(),
+        "forecast_quarters":[str(x) for x in future],"forecast_values":np.asarray(fcast).round(1).tolist(),
+        "selected_method":selected,"backtest_avg_mape_pct":round(scores[selected]["avg_mape_pct"],2)}
 
 # ----------------------------------------------------------------------------
 # CHINE : 3 scenarios explicites plutot qu'un pourcentage arbitraire.
@@ -170,8 +157,9 @@ global_growth_yoy_pct = round(q_total["growth_yoy_pct"].dropna().iloc[-1], 1) if
 
 kpis = {
     "sellout_total_2025_meur": round(df[df["mois"].str.startswith("2025")]["sellout_meur"].sum(), 1),
-    "sellout_total_2026h1_meur": round(df[df["mois"].str.startswith("2026-0")]["sellout_meur"].sum(), 1),
+    "sellout_total_2026h1_meur": round(df[(df["date"] >= "2026-01-01") & (df["date"] < "2026-07-01")]["sellout_meur"].sum(), 1),
     "china_growth_yoy_pct": china_growth_yoy_pct,
+    "china_growth_yoy_period": str(china_q["quarter"].iloc[-1]),
     "global_growth_yoy_pct": global_growth_yoy_pct,
     "mix_ligne_produit_pct": mix_line_pct,
     "couverture_semaines_actuelle": float(q_total["couverture_semaines_moy"].iloc[-1]),
@@ -180,7 +168,7 @@ kpis = {
 output = {
     "monthly_region": monthly_region.to_dict(orient="records"),
     "monthly_stock": monthly_stock.to_dict(orient="records"),
-    "quarterly_total": q_total.to_dict(orient="records"),
+    "quarterly_total": q_total.astype(object).where(pd.notna(q_total),None).to_dict(orient="records"),
     "forecasts_by_region": forecasts,
     "backtests_by_region": backtests,
     "china_scenarios_quarterly": china_scenarios_quarterly,
@@ -188,14 +176,14 @@ output = {
 }
 
 with open(f"{DATA_DIR}/dashboard_data.json", "w") as f:
-    json.dump(output, f, indent=2, default=str)
+    json.dump(output, f, indent=2, default=str, allow_nan=False)
 
 print("KPIs:", json.dumps(kpis, indent=2))
 print("\nBacktest MAPE moyen par region:")
 for r, b in backtests.items():
-    print(f"  {r}: MAPE={b['avg_mape_pct']}%  RMSE={b['avg_rmse_meur']}M€  ({len(b['splits'])} splits)")
+    print(f"  {r}: {b['selected_method']} MAPE={b['avg_mape_pct']:.2f}%  RMSE={b['avg_rmse_meur']:.2f}M€  ({len(b['splits'])} splits)")
 print("\nChine - forecast 2 prochains trimestres:", forecasts["Chine"]["forecast_values"],
-      "  IC90 ± ", forecasts["Chine"]["forecast_ci90_halfwidth"])
+      "  model ", forecasts["Chine"]["selected_method"])
 print("Chine - scenarios (derniers trimestres):")
 for s, v in china_scenarios_quarterly.items():
     print(f"  {s}: {v['values'][-3:]}")

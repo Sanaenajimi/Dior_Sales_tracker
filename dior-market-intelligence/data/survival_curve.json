@@ -5,19 +5,19 @@
       "survival_prob": 1.0
     },
     {
-      "week": 7.0,
-      "survival_prob": 0.9
-    },
-    {
       "week": 8.0,
       "survival_prob": 0.7
     },
     {
       "week": 10.0,
-      "survival_prob": 0.5
+      "survival_prob": 0.6
     },
     {
       "week": 11.0,
+      "survival_prob": 0.5
+    },
+    {
+      "week": 12.0,
       "survival_prob": 0.4
     },
     {
@@ -29,111 +29,125 @@
       "survival_prob": 0.2
     },
     {
-      "week": 17.0,
-      "survival_prob": 0.1
-    },
-    {
       "week": 18.0,
       "survival_prob": 0.0
     }
   ],
-  "median_weeks": 10.0,
+  "median_weeks": 11.0,
+  "n_launches": 10,
+  "n_censored": 0,
+  "segment_sizes": {
+    "Core Fragrance": 5,
+    "Maquillage": 2,
+    "Limited Edition": 2,
+    "Haute Parfumerie": 1
+  },
   "segment_medians": {
     "Core Fragrance": 13.0,
     "Haute Parfumerie": 18.0,
     "Maquillage": 8.0,
-    "Limited Edition": 7.0
+    "Limited Edition": 8.0
   },
   "launches": [
     {
       "launch": "J'adore Intense",
       "segment": "Core Fragrance",
       "canal": "Retail",
-      "weeks_to_half_life": 10,
+      "weeks_to_half_life": 11,
+      "peak_week": 3,
       "censored": false,
       "event_observed": true,
-      "recommandation": "V\u00e9locit\u00e9 courte : activer CRM / relance retargeting rapidement, ne pas sur-stocker au-del\u00e0 de S+8"
+      "recommandation": "Hypoth\u00e8se \u00e0 tester : relance CRM ou ajustement du stock."
     },
     {
       "launch": "Dior Addict (EdP)",
       "segment": "Core Fragrance",
       "canal": "Retail",
-      "weeks_to_half_life": 11,
+      "weeks_to_half_life": 12,
+      "peak_week": 4,
       "censored": false,
       "event_observed": true,
-      "recommandation": "V\u00e9locit\u00e9 courte : activer CRM / relance retargeting rapidement, ne pas sur-stocker au-del\u00e0 de S+8"
+      "recommandation": "Hypoth\u00e8se \u00e0 tester : r\u00e9assort standard."
     },
     {
       "launch": "Sauvage Elixir",
       "segment": "Core Fragrance",
       "canal": "Travel Retail",
       "weeks_to_half_life": 14,
+      "peak_week": 4,
       "censored": false,
       "event_observed": true,
-      "recommandation": "V\u00e9locit\u00e9 standard : maintenir la distribution actuelle, r\u00e9assort classique"
+      "recommandation": "Hypoth\u00e8se \u00e0 tester : r\u00e9assort standard."
     },
     {
       "launch": "Miss Dior Essence",
       "segment": "Core Fragrance",
       "canal": "Retail",
-      "weeks_to_half_life": 17,
+      "weeks_to_half_life": 18,
+      "peak_week": 4,
       "censored": false,
       "event_observed": true,
-      "recommandation": "V\u00e9locit\u00e9 longue (fid\u00e9lit\u00e9 forte) : investir en storytelling / contenu de marque plut\u00f4t qu'en promotion prix"
+      "recommandation": "Hypoth\u00e8se \u00e0 tester : continuit\u00e9 du storytelling ; fid\u00e9lit\u00e9 non mesur\u00e9e."
     },
     {
       "launch": "Dior Homme",
       "segment": "Core Fragrance",
       "canal": "Retail",
       "weeks_to_half_life": 13,
+      "peak_week": 3,
       "censored": false,
       "event_observed": true,
-      "recommandation": "V\u00e9locit\u00e9 standard : maintenir la distribution actuelle, r\u00e9assort classique"
+      "recommandation": "Hypoth\u00e8se \u00e0 tester : r\u00e9assort standard."
     },
     {
       "launch": "Cuir Saddle (Collection Privee)",
       "segment": "Haute Parfumerie",
       "canal": "Retail",
       "weeks_to_half_life": 18,
+      "peak_week": 5,
       "censored": false,
       "event_observed": true,
-      "recommandation": "V\u00e9locit\u00e9 longue (fid\u00e9lit\u00e9 forte) : investir en storytelling / contenu de marque plut\u00f4t qu'en promotion prix"
+      "recommandation": "Hypoth\u00e8se \u00e0 tester : continuit\u00e9 du storytelling ; fid\u00e9lit\u00e9 non mesur\u00e9e."
     },
     {
       "launch": "Forever Skin Glow",
       "segment": "Maquillage",
       "canal": "E-commerce",
       "weeks_to_half_life": 10,
+      "peak_week": 2,
       "censored": false,
       "event_observed": true,
-      "recommandation": "V\u00e9locit\u00e9 courte : activer CRM / relance retargeting rapidement, ne pas sur-stocker au-del\u00e0 de S+8"
+      "recommandation": "Hypoth\u00e8se \u00e0 tester : relance CRM ou ajustement du stock."
     },
     {
       "launch": "Backstage Airflash Mist",
       "segment": "Maquillage",
       "canal": "E-commerce",
       "weeks_to_half_life": 8,
+      "peak_week": 2,
       "censored": false,
       "event_observed": true,
-      "recommandation": "V\u00e9locit\u00e9 courte : activer CRM / relance retargeting rapidement, ne pas sur-stocker au-del\u00e0 de S+8"
+      "recommandation": "Hypoth\u00e8se \u00e0 tester : relance CRM ou ajustement du stock."
     },
     {
       "launch": "Rouge Dior Limited Edition",
       "segment": "Limited Edition",
       "canal": "E-commerce",
-      "weeks_to_half_life": 7,
+      "weeks_to_half_life": 8,
+      "peak_week": 2,
       "censored": false,
       "event_observed": true,
-      "recommandation": "V\u00e9locit\u00e9 courte : activer CRM / relance retargeting rapidement, ne pas sur-stocker au-del\u00e0 de S+8"
+      "recommandation": "Hypoth\u00e8se \u00e0 tester : relance CRM ou ajustement du stock."
     },
     {
       "launch": "Noel Capsule Coffret",
       "segment": "Limited Edition",
       "canal": "Travel Retail",
       "weeks_to_half_life": 8,
+      "peak_week": 2,
       "censored": false,
       "event_observed": true,
-      "recommandation": "V\u00e9locit\u00e9 courte : activer CRM / relance retargeting rapidement, ne pas sur-stocker au-del\u00e0 de S+8"
+      "recommandation": "Hypoth\u00e8se \u00e0 tester : relance CRM ou ajustement du stock."
     }
   ]
 }

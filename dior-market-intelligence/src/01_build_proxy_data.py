@@ -8,7 +8,7 @@ Parfums Christian Dior) sont des donnees proprietaires, payantes, non
 accessibles publiquement. je construits ici
 un jeu de donnees mensuel PROXY :
 
-  - calibre sur les ordres de grandeur publics Dior/LVMH (cf.
+  - hypotheses de volume synthetiques, non calibrees sur des ventes Dior (cf.
     data/quarterly_public_figures.csv, sources citees) mais volontairement
     distinct du CA de marque (panel = consommation finale, pas ventes a la
     marque -> cf. README)
@@ -81,7 +81,8 @@ def china_rebound_factor(month, scenario=CHINA_SCENARIO_USED_FOR_HISTORY):
     progress = min((t - t0) / 9, 1.0)
     return 0.97 + progress * amplitude
 
-def fashion_leather_drag(month):
+def hypothetical_march_drag(month):
+    # Choc synthétique illustratif, pas un effet mesuré de Fashion & Leather Goods.
     if month.year == 2026 and month.month == 3:
         return 0.985
     return 1.0
@@ -110,7 +111,7 @@ for region in REGIONS:
         for month in months:
             season = seasonality(month)
             china = china_rebound_factor(month) if region == "Chine" else 1.0
-            drag = fashion_leather_drag(month)
+            drag = hypothetical_march_drag(month)
             t = (month.year - 2024) * 12 + month.month
             trend = 1 + 0.0012 * t
             noise = np.random.normal(1.0, 0.035)
@@ -122,7 +123,7 @@ for region in REGIONS:
                 stock_prev = target_stock  # amorçage : on part au niveau cible du premier mois
             sellin = sellout + (target_stock - stock_prev)
             sellin = max(sellin, 0)  # un sell-in negatif n'a pas de sens physique
-            stock_t = stock_prev + sellin - sellout  # = target_stock par construction
+            stock_t = stock_prev + sellin - sellout  # atteint la cible si sell-in non contraint
 
             rows.append({
                 "mois": month.strftime("%Y-%m"),
